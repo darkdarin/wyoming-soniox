@@ -4,6 +4,18 @@ Each version has two parts. **Server** is wyoming-soniox itself: it runs inside 
 the Docker image, and changes there affect every installation. **App** is the Home Assistant packaging: options,
 installation, discovery. If a part did not change, it says so.
 
+## Unreleased
+
+### Server
+
+- **Regional endpoints.** `--region` (or `$SONIOX_REGION`) selects the Soniox region of the API key: `us`
+  (default), `eu`, `jp` or `in`. Speech-to-text, text-to-speech and the voice list use that region's
+  endpoints, so keys of an EU, Japan or India project work and audio stays in that region.
+
+### App
+
+- New `region` option, `us` by default: existing installations keep working unchanged.
+
 ## 0.3.2
 
 ### Server
