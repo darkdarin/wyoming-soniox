@@ -10,9 +10,37 @@ STT_LANGUAGES = [
     "sr", "sv", "sw", "ta", "te", "th", "tl", "tr", "uk", "ur", "vi", "zh",
 ]  # fmt: skip
 
-STT_URL = "wss://stt-rt.soniox.com/transcribe-websocket"
-TTS_URL = "wss://tts-rt.soniox.com/tts-websocket"
-TTS_MODELS_URL = "https://api.soniox.com/v1/tts-models"
+# Soniox serves each region from its own hosts. An API key belongs to a project in one region
+# and only works with that region's endpoints.
+REGIONS = ("us", "eu", "jp", "in")
+DEFAULT_REGION = "us"
+
+
+def _host(service: str, region: str) -> str:
+    """Soniox host of a service: the US has no region label (stt-rt.soniox.com)."""
+    if region not in REGIONS:
+        raise ValueError(f"Unknown Soniox region {region!r}, expected one of {', '.join(REGIONS)}")
+    return f"{service}.soniox.com" if region == DEFAULT_REGION else f"{service}.{region}.soniox.com"
+
+
+def stt_url(region: str = DEFAULT_REGION) -> str:
+    """Real-time speech-to-text WebSocket of a region."""
+    return f"wss://{_host('stt-rt', region)}/transcribe-websocket"
+
+
+def tts_url(region: str = DEFAULT_REGION) -> str:
+    """Real-time text-to-speech WebSocket of a region."""
+    return f"wss://{_host('tts-rt', region)}/tts-websocket"
+
+
+def tts_models_url(region: str = DEFAULT_REGION) -> str:
+    """Text-to-speech models API of a region."""
+    return f"https://{_host('api', region)}/v1/tts-models"
+
+
+STT_URL = stt_url()
+TTS_URL = tts_url()
+TTS_MODELS_URL = tts_models_url()
 
 STT_MODEL = "stt-rt-v6"
 # Soniox removes a model on a date (https://docs.soniox.com/stt/models); a setting that still
@@ -81,5 +109,8 @@ class Settings:
 
     api_key: str
     uri: str = "tcp://0.0.0.0:10300"
+    region: str = DEFAULT_REGION
+    """Soniox data residency region of the API key; the endpoints are derived from it."""
+
     stt: SttSettings = field(default_factory=SttSettings)
     tts: TtsSettings = field(default_factory=TtsSettings)

@@ -83,6 +83,7 @@ App options are on its **Configuration** tab; the same settings are command-line
 | App option | Command line | Default | Description |
 |---|---|---|---|
 | `api_key` | `--api-key` | `$SONIOX_API_KEY` | Soniox API key |
+| `region` | `--region` | `$SONIOX_REGION` or `us` | Region of the key's Soniox project: `us`, `eu`, `jp` or `in` |
 | `language` | `--language` | `ru` | Speech-to-text language when the client sends none (Home Assistant sends the assistant's language) |
 | `model` | `--model` | `stt-rt-v6` | Soniox real-time speech-to-text model |
 | `language_hints_strict` | `--no-language-hints-strict` | on | Recognize only the requested language |

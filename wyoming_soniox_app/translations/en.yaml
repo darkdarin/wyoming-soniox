@@ -2,6 +2,9 @@ configuration:
   api_key:
     name: Soniox API key
     description: Create one at https://console.soniox.com.
+  region:
+    name: Region
+    description: Region of the Soniox project the key belongs to (us, eu, jp or in). Each region has its own endpoints and keys.
   language:
     name: Language
     description: Used when the client does not send a supported language (Home Assistant always sends the pipeline language).

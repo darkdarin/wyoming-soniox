@@ -12,7 +12,8 @@ Russian and 60+ other languages.
 ## Setup
 
 1. Create an API key at [console.soniox.com](https://console.soniox.com) with permission for speech-to-text and
-   text-to-speech, and enter it in the app configuration.
+   text-to-speech, and enter it in the app configuration. If the key belongs to a project in another region than
+   the US, set **Region** to it (`eu`, `jp` or `in`): a key works only with its region's endpoints.
 2. Start the app. Home Assistant discovers it: confirm the **Wyoming Protocol** integration.
 3. In **Settings → Voice assistants**, select **soniox** as speech-to-text and text-to-speech of your assistant,
    and pick a voice.

@@ -14,6 +14,7 @@ discovery:
   - wyoming
 options:
   api_key: ""
+  region: us
   language: ru
   model: stt-rt-v6
   language_hints_strict: true
@@ -30,6 +31,7 @@ options:
   debug_logging: false
 schema:
   api_key: password
+  region: list(us|eu|jp|in)
   language: list(af|ar|az|be|bg|bn|bs|ca|cs|cy|da|de|el|en|es|et|eu|fa|fi|fr|gl|gu|he|hi|hr|hu|id|it|ja|kk|kn|ko|lt|lv|mk|ml|mr|ms|nl|no|pa|pl|pt|ro|ru|sk|sl|sq|sr|sv|sw|ta|te|th|tl|tr|uk|ur|vi|zh)
   model: str
   language_hints_strict: bool

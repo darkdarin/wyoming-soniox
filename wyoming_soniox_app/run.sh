@@ -28,6 +28,7 @@ fi
 
 python3 -m wyoming_soniox \
     --uri 'tcp://0.0.0.0:10300' \
+    --region "$(bashio::config 'region' 'us')" \
     --language "$(bashio::config 'language')" \
     --model "$(bashio::config 'model')" \
     --endpoint-latency-adjustment-level "$(bashio::config 'endpoint_latency_adjustment_level')" \

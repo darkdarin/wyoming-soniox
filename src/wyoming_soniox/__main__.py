@@ -11,7 +11,17 @@ from wyoming.server import AsyncServer
 
 from . import __version__
 from .handler import SonioxEventHandler
-from .settings import STT_LANGUAGES, Settings, SttSettings, TtsSettings
+from .settings import (
+    DEFAULT_REGION,
+    REGIONS,
+    STT_LANGUAGES,
+    Settings,
+    SttSettings,
+    TtsSettings,
+    stt_url,
+    tts_models_url,
+    tts_url,
+)
 from .soniox_tts import TtsCatalog, keep_catalog_loaded
 
 _LOGGER = logging.getLogger(__name__)
@@ -83,6 +93,13 @@ def parse_args(argv: list[str] | None = None) -> Settings:
         default=os.environ.get("SONIOX_API_KEY"),
         help="Soniox API key (default: $SONIOX_API_KEY)",
     )
+    parser.add_argument(
+        "--region",
+        choices=REGIONS,
+        default=os.environ.get("SONIOX_REGION") or DEFAULT_REGION,
+        help="Soniox region of the API key's project: endpoints are regional "
+        "(default: $SONIOX_REGION or us)",
+    )
     parser.add_argument("--model", default=defaults.model)
     parser.add_argument(
         "--language",
@@ -150,6 +167,8 @@ def parse_args(argv: list[str] | None = None) -> Settings:
 
     if not args.api_key:
         parser.error("Soniox API key is required: --api-key or SONIOX_API_KEY")
+    if args.region not in REGIONS:
+        parser.error(f"Unknown region {args.region!r}: expected one of {', '.join(REGIONS)}")
 
     logging.basicConfig(
         level=logging.DEBUG if args.debug else logging.INFO,
@@ -161,6 +180,7 @@ def parse_args(argv: list[str] | None = None) -> Settings:
     return Settings(
         api_key=args.api_key,
         uri=args.uri,
+        region=args.region,
         stt=SttSettings(
             model=args.model,
             language=args.language,
@@ -174,6 +194,7 @@ def parse_args(argv: list[str] | None = None) -> Settings:
             wake_word_window_ms=args.wake_word_window_ms,
             max_utterance_s=args.max_utterance_s,
             debug_audio_dir=args.debug_audio_dir,
+            url=stt_url(args.region),
         ),
         tts=TtsSettings(
             enabled=args.tts,
@@ -181,6 +202,8 @@ def parse_args(argv: list[str] | None = None) -> Settings:
             voice=args.tts_voice,
             language=args.tts_language,
             speed=args.tts_speed,
+            url=tts_url(args.region),
+            models_url=tts_models_url(args.region),
         ),
     )
 
@@ -191,7 +214,9 @@ async def run(settings: Settings) -> None:
     if settings.tts.enabled:
         loader = asyncio.create_task(keep_catalog_loaded(settings.api_key, settings.tts, catalog))
     server = AsyncServer.from_uri(settings.uri)
-    _LOGGER.info("Ready on %s (model %s)", settings.uri, settings.stt.model)
+    _LOGGER.info(
+        "Ready on %s (model %s, region %s)", settings.uri, settings.stt.model, settings.region
+    )
     try:
         await server.run(
             partial(
